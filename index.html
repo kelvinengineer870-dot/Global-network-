@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GLOBAL NETWORK</title>
+
+  <!-- External Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://js.paystack.co/v2/inline.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #070707; color: #fff; }
+    a { color: inherit; }
+    .hidden { display: none !important; }
+    h1 { font-size: 56px; line-height: 0.95; margin: 18px 0; }
+    h1 span { color: #d4a017; }
+    p { color: #bbb; line-height: 1.7; }
+    button:disabled { opacity: 0.45; }
+
+    .top { background: #d4a017; color: #000; text-align: center; padding: 9px; font-size: 13px; font-weight: 700; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 6%; border-bottom: 1px solid #2a2a2a; background: #070707; position: sticky; top: 0; z-index: 10; }
+    .logo { font-weight: 900; letter-spacing: 2px; }
+    .logo span { color: #d4a017; }
+    .btn { background: #d4a017; color: #000; border: 0; padding: 13px 22px; border-radius: 30px; font-weight: 800; cursor: pointer; }
+    .btn2 { background: transparent; color: #fff; border: 1px solid #555; padding: 13px 22px; border-radius: 30px; font-weight: 700; cursor: pointer; }
+    .full { width: 100%; margin-top: 14px; }
+    .back { background: #141414; border: 1px solid #333; color: #fff; border-radius: 50%; width: 46px; height: 46px; font-size: 20px; cursor: pointer; }
+
+    .hero { padding: 80px 6%; background: radial-gradient(circle at 80% 20%, #3a2b00, #070707 55%); }
+    .tag { color: #d4a017; letter-spacing: 3px; font-size: 12px; font-weight: 800; }
+    .card, .box, .member, .referral, .stat { background: #121212; border: 1px solid #2b2b2b; border-radius: 22px; padding: 24px; margin: 14px 0; }
+    .procard { background: linear-gradient(135deg, #2a1f00, #121212); border: 1px solid #d4a017; border-radius: 22px; padding: 24px; margin: 14px 0; }
+    .levelbadge { display: inline-block; background: #d4a017; color: #000; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 900; margin-top: 6px; }
+
+    .auth { max-width: 900px; margin: 40px auto; padding: 24px; }
+    .auth .box { max-width: 520px; margin: auto; }
+    input, textarea, select { width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; border: 1px solid #333; background: #080808; color: #fff; }
+    .passwrap { position: relative; }
+    .passwrap input { padding-right: 52px; }
+    .eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; font-size: 22px; cursor: pointer; padding: 8px; }
+    #otpCode { text-align: center; font-size: 28px; letter-spacing: 8px; font-weight: 900; }
+    .small { font-size: 13px; text-align: center; margin-top: 16px; }
+    .small a { color: #d4a017; cursor: pointer; }
+
+    #dashboard, #tasks, #spin, #sell { max-width: 520px; margin: auto; padding: 22px 18px 110px; min-height: 100vh; background: radial-gradient(circle at 90% 0%, #3a2b00, #070707 45%); }
+    .dashhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    .profile { display: flex; gap: 12px; align-items: center; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; background: #d4a017; color: #000; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; }
+    .pool { background: linear-gradient(135deg, #f5c542, #b8860b 55%, #6b4e00); color: #000; border-radius: 26px; padding: 24px; }
+    .pool p { color: #332600; }
+    .poolamount { font-size: 42px; font-weight: 900; margin: 12px 0; }
+    .poolbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .poolbtns button { border: 0; border-radius: 16px; padding: 14px; font-weight: 900; cursor: pointer; }
+    .dark { background: #000; color: #fff; }
+    .light { background: #ffffffcc; }
+    .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 22px 0; }
+    .quick button { background: #141414; border: 1px solid #2b2b2b; color: #fff; border-radius: 20px; padding: 16px 4px; font-weight: 700; cursor: pointer; }
+    .quick span { display: block; font-size: 26px; margin-bottom: 8px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .stat b { color: #d4a017; font-size: 24px; display: block; margin-top: 8px; }
+    .reflink { display: flex; gap: 10px; }
+    .reflink input { margin: 0; }
+    .reflink button { background: #d4a017; border: 0; border-radius: 12px; padding: 0 20px; font-weight: 900; cursor: pointer; }
+
+    .bottomnav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; width: min(500px, calc(100% - 24px)); background: #151515ee; border: 1px solid #333; border-radius: 26px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px; z-index: 50; }
+    .bottomnav button { background: none; border: 0; color: #aaa; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .bottomnav span { display: block; font-size: 22px; }
+    .bottomnav .active { color: #d4a017; }
+
+    .member img { width: 100%; max-height: 420px; object-fit: contain; border-radius: 14px; margin: 12px 0; }
+    .member button { background: #7f1d1d; color: #fff; border: 0; padding: 10px 15px; border-radius: 20px; margin: 10px 8px 0 0; cursor: pointer; font-weight: 800; }
+    .member button.ok { background: #15803d; }
+    .member button.gold { background: #d4a017; color: #000; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0; }
+    .tabs button { background: #1a1a1a; color: #fff; border: 1px solid #333; border-radius: 16px; padding: 13px 4px; font-weight: 800; cursor: pointer; }
+    .tabs button.active { background: #d4a017; color: #000; }
+    .badge { background: #dc2626; border-radius: 20px; padding: 2px 8px; font-size: 12px; }
+    .vendor { cursor: pointer; }
+    .vendor.selected { border-color: #d4a017; background: #241b00; }
+    .rate { color: #d4a017; font-size: 24px; font-weight: 900; }
+    .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+    .method { background: #141414; border: 2px solid #333; color: #fff; border-radius: 20px; padding: 20px 10px; cursor: pointer; font-weight: 900; text-align: center; }
+    .method span { display: block; font-size: 30px; margin-bottom: 8px; }
+    .method small { color: #aaa; }
+    .method.selected { border-color: #d4a017; color: #d4a017; background: #241b00; }
+
+    .spinchoices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+    .spinchoice { background: #141414; border: 2px solid #333; color: #fff; border-radius: 20px; padding: 20px; cursor: pointer; font-weight: 900; }
+    .spinchoice.selected { border-color: #d4a017; color: #d4a017; }
+    .wheelwrap { position: relative; width: min(320px, 85vw); aspect-ratio: 1; margin: 28px auto; }
+    .pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 3; font-size: 38px; color: #d4a017; }
+    .wheel { width: 100%; height: 100%; border-radius: 50%; border: 10px solid #d4a017; transition: transform 4s cubic-bezier(0.12, 0.8, 0.08, 1); background: conic-gradient(#d4a017 0 45deg, #1a1a1a 45deg 90deg, #d4a017 90deg 135deg, #1a1a1a 135deg 180deg, #d4a017 180deg 225deg, #1a1a1a 225deg 270deg, #d4a017 270deg 315deg, #1a1a1a 315deg 360deg); }
+    .wheelcenter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 82px; height: 82px; border-radius: 50%; background: #070707; border: 3px solid #d4a017; color: #d4a017; display: flex; align-items: center; justify-content: center; font-weight: 900; text-align: center; }
+    #spinResult { text-align: center; font-size: 22px; font-weight: 900; color: #d4a017; min-height: 34px; }
+
+    #toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #d4a017; color: #000; padding: 14px 20px; border-radius: 30px; font-weight: 800; display: none; z-index: 999; text-align: center; max-width: 90%; }
+    .modal { position: fixed; inset: 0; background: #000c; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modalbox { background: #141414; border: 1px solid #d4a017; border-radius: 26px; padding: 30px; max-width: 420px; width: 100%; text-align: center; }
+    .fee { font-size: 44px; font-weight: 900; color: #d4a017; margin: 16px; }
+    .modalbox .btn, .modalbox .btn2 { width: 100%; margin-top: 12px; }
+
+    @media (max-width: 800px) { h1 { font-size: 42px; } }
+  </style>
+</head>
+<body>
+
+  <div class="top" id="topbar">Assignments drop 9am &amp; 7pm • Standard $3/day • Professional $7/day</div>
+
+  <nav id="mainnav">
+    <div class="logo"><span>G</span> GLOBAL NETWORK</div>
+    <div>
+      <button class="btn2" onclick="show('login')">Log in</button>
+      <button class="btn" onclick="show('register')">Get started ↗</button>
+    </div>
+  </nav>
+
+  <main id="home">
+    <div class="hero">
+      <div class="tag">CONNECT • PARTICIPATE • GROW</div>
+      <h1>Opportunity moves<br>when we <span>connect.</span></h1>
+      <p>Do assignments 9am and 7pm, earn dollars, sell your dollar to vendors and collect real money.</p>
+      <div style="margin-top:28px">
+        <button class="btn" onclick="show('register')">Create your account ↗</button>
+      </div>
+      <div class="card">
+        <h3>How e dey work</h3>
+        <p>
+          01 Activate with ₦15,000 through Paystack<br>
+          02 Standard level earn $3 per day<br>
+          03 Upgrade to Professional ₦25,000, earn $7 per day<br>
+          04 Assignment drop 9am, disappear 11am<br>
+          05 Another drop 7pm, disappear 9pm<br>
+          06 NGN minimum $5<br>
+          07 PayPal, Bitcoin, USDT minimum $50<br>
+          08 Refer person, earn $3<br>
+          09 Vendor activation na ₦10,000
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <div id="login" class="auth hidden">
+    <div class="box">
+      <div class="tag">MEMBER ACCESS</div>
+      <h2>Welcome back.</h2>
+      <form id="loginForm">
+        <input id="loginEmail" type="email" placeholder="Email" required>
+        <div class="passwrap">
+          <input id="loginPassword" type="password" placeholder="Password" required>
+          <button type="button" class="eye" onclick="togglePass('loginPassword', this)">👁️</button>
+        </div>
+        <button class="btn full">Log in ↗</button>
+      </form>
+      <p class="small"><a onclick="forgotPassword()">Forgot password?</a></p>
+      <p class="small">New here? <a onclick="show('register')">Create account</a></p>
+      <p class="small"><a onclick="show('home')">← Home</a></p>
+    </div>
+  </div>
+
+  <div id="register" class="auth hidden">
+    <div class="box">
+      <div class="tag">JOIN THE NETWORK</div>
+      <h2>Create your account.</h2>
+      <p>Activation fee na ₦15,000. Standard level earn $3/day.</p>
+      <form id="registerForm">
+        <input id="fullName" placeholder="Full name" required>
+        <input id="regEmail" type="email" placeholder="Email" required>
+        <input id="phone" placeholder="Phone number" required>
+        <div class="passwrap">
+          <input id="regPassword" type="password" placeholder="Create password" minlength="6" required>
+          <button type="button" class="eye" onclick="togglePass('regPassword', this)">👁️</button>
+        </div>
+        <div class="passwrap">
+          <input id="regPassword2" type="password" placeholder="Confirm password" minlength="6" required>
+          <button type="button" class="eye" onclick="togglePass('regPassword2', this)">👁️</button>
+        </div>
+        <input id="promo" placeholder="Referral code (if you have one)">
+        <label style="font-size:13px;color:#bbb">
+          <input type="checkbox" required style="width:auto"> I agree to platform rules.
+        </label>
+        <button class="btn full">Create account &amp; send code ↗</button>
+      </form>
+      <p class="small">Already registered? <a onclick="show('login')">Log in</a></p>
+      <p class="small"><a onclick="show('home')">← Home</a></p>
+    </div>
+  </div>
+
+  <div id="otp" class="auth hidden">
+    <div class="box">
+      <div class="tag">EMAIL CODE</div>
+      <h2>Enter your code.</h2>
+      <p id="otpText"></p>
+      <form id="otpForm">
+        <input id="otpCode" inputmode="numeric" maxlength="6" placeholder="------" required>
+        <button class="btn full">Verify &amp; Enter ↗</button>
+      </form>
+      <p class="small">No see code? Check Spam, or <a onclick="resendCode()">resend</a></p>
+    </div>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <div class="dashhead">
+      <div class="profile">
+        <div class="avatar" id="avatar">G</div>
+        <div>
+          <small style="color:#aaa">Welcome back 👋</small>
+          <h3 id="dashName">Member</h3>
+          <span class="levelbadge" id="levelBadge">Standard • $3/day</span>
+        </div>
+      </div>
+      <button class="back" onclick="notify('Assignments: 9am-11am and 7pm-9pm')">🔔</button>
+    </div>
+
+    <div id="activateBanner" class="referral hidden">
+      <h3>⚠️ Account never activate</h3>
+      <p>Activate to open assignments, spin and sell dollar.</p>
+      <button class="btn full" onclick="openActivate()">Activate now, ₦15,000</button>
+    </div>
+
+    <div class="pool">
+      <b>💵 DOLLAR BALANCE</b>
+      <div class="poolamount" id="dollarBalance">$0.00</div>
+      <p id="earningText">Standard level: earn $3 per day</p>
+      <div class="poolbtns">
+        <button class="dark" onclick="openSell()">Sell Dollar</button>
+        <button class="light" onclick="openTasks()">Assignments</button>
+      </div>
+    </div>
+
+    <div class="procard" id="upgradeCard">
+      <h3>⭐ Professional Level</h3>
+      <div id="upgradeLocked">
+        <p>Standard dey earn <b style="color:#fff">$3 per day</b>.<br>Professional dey earn <b style="color:#d4a017">$7 per day</b>.</p>
+        <p style="margin-top:10px">Upgrade fee na one-time <b style="color:#d4a017">₦25,000</b>.</p>
+        <button class="btn full" onclick="payUpgrade()">Upgrade to Professional, ₦25,000 ⭐</button>
+      </div>
+      <div id="upgradeDone" class="hidden">
+        <p style="color:#22c55e;font-weight:900">✅ You be Professional Member ⭐</p>
+        <p>Your assignment earning na $7 per day. Morning $3.50 + Evening $3.50.</p>
+      </div>
+    </div>
+
+    <div class="quick">
+      <button onclick="openTasks()"><span>🎯</span>Tasks</button>
+      <button onclick="openSell()"><span>💵</span>Sell $</button>
+      <button onclick="openSpin()"><span>🎡</span>Spin</button>
+      <button onclick="document.getElementById('vendorCard').scrollIntoView({behavior:'smooth'})"><span>🏪</span>Vendor</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><p>REFERRALS</p><b id="refEarnings">$0.00</b></div>
+      <div class="stat"><p>DAILY EARNING</p><b id="dailyEarning">$3.00</b></div>
+    </div>
+
+    <div class="referral">
+      <h3>👥 Invite &amp; Earn $3</h3>
+      <p>When person wey you refer activate, $3 go enter your dollar balance.</p>
+      <div class="reflink">
+        <input id="refLink" readonly>
+        <button onclick="copyRef()">Copy</button>
+      </div>
+    </div>
+
+    <div class="referral" id="vendorCard">
+      <h3>🏪 Vendor Place</h3>
+      <div id="vendorLocked">
+        <p>Pay ₦10,000 vendor activation to go online, buy dollar, earn and withdraw your money.</p>
+        <button class="btn full" onclick="payVendorActivation()">Activate Vendor, ₦10,000</button>
+      </div>
+      <div id="vendorArea" class="hidden">
+        <p style="color:#22c55e;font-weight:900">✅ Vendor Activated</p>
+        <p>Set how much you buy $1 for NGN. Users go see you for Sell Dollar list.</p>
+        <input id="vendorRate" type="number" placeholder="Your NGN rate for $1, e.g. 1450">
+        <label style="color:#bbb;font-size:14px"><input id="vendorOnline" type="checkbox" style="width:auto"> I dey online, I dey buy dollar</label>
+        <button class="btn full" onclick="saveVendor()">Save vendor rate</button>
+
+        <h3 style="margin:24px 0 6px">💸 Withdraw Vendor Money</h3>
+        <p>Withdraw from your dollar balance. Admin go pay your bank and approve.</p>
+        <input id="wdAmount" type="number" step="0.01" min="5" placeholder="Amount to withdraw ($), minimum $5">
+        <input id="wdRate" type="number" placeholder="Rate for $1, e.g. 1500">
+        <select id="wdBank"></select>
+        <input id="wdAcct" inputmode="numeric" maxlength="10" placeholder="Account number (10 digits)">
+        <input id="wdName" placeholder="Account name">
+        <button class="btn full" onclick="requestWithdrawal()">Request Withdrawal</button>
+
+        <div id="myWithdrawals"></div>
+        <div id="vendorOrders"></div>
+      </div>
+    </div>
+
+    <div class="referral" id="historyCard">
+      <h3>🧾 Transaction History</h3>
+      <p>Your previous withdrawals, dollar sales, upgrade and payments, with time and transaction ID.</p>
+      <button class="btn full" onclick="loadHistory()">Refresh History</button>
+      <div id="historyList"><p>Loading history...</p></div>
+    </div>
+
+    <button id="adminBtn" class="btn full hidden" onclick="openAdmin()">Open Admin Panel <span id="adminBadge"></span></button>
+
+    <div class="bottomnav">
+      <button class="active"><span>🏠</span>Home</button>
+      <button onclick="openTasks()"><span>🎯</span>Tasks</button>
+      <button onclick="openSell()"><span>💵</span>Sell $</button>
+      <button onclick="logout()"><span>👤</span>Log out</button>
+    </div>
+  </div>
+
+  <div id="tasks" class="hidden">
+    <div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Assignments</h3></div>
+    <div class="tag">9AM-11AM • 7PM-9PM</div>
+    <h2 style="margin:10px 0">Do am before e disappear</h2>
+    <p id="taskLevelText"></p>
+    <div id="taskList"></div>
+    <h3 style="margin:28px 0 10px">My submissions</h3>
+    <div id="mySubmissions"></div>
+  </div>
+
+  <div id="sell" class="hidden">
+    <div class="dashhead">
+      <button class="back" onclick="show('dashboard')">←</button>
+      <div style="text-align:right"><small style="color:#aaa">BALANCE</small><h3 id="sellBalance">$0.00</h3></div>
+    </div>
+    <div class="tag">SELL DOLLAR</div>
+    <h2 style="margin:10px 0">How you like to receive your payment?</h2>
+    <p>Select payment method first. NGN minimum $5. PayPal, Bitcoin and USDT minimum $50.</p>
+    <div class="methods">
+      <button type="button" id="method-NGN" class="method" onclick="selectMethod('NGN')"><span>🇳🇬</span>NGN<br><small>Bank • Min $5</small></button>
+      <button type="button" id="method-PayPal" class="method" onclick="selectMethod('PayPal')"><span>🅿️</span>PayPal<br><small>Min $50</small></button>
+      <button type="button" id="method-Bitcoin" class="method" onclick="selectMethod('Bitcoin')"><span>₿</span>Bitcoin Wallet<br><small>Min $50</small></button>
+      <button type="button" id="method-USDT" class="method" onclick="selectMethod('USDT')"><span>💲</span>USDT Wallet<br><small>Min $50</small></button>
+    </div>
+    <div id="payoutDetails" class="hidden">
+      <div id="detail-NGN" class="hidden"><h3>🇳🇬 Fill your bank details</h3><select id="bankName"></select><input id="accountNumber" inputmode="numeric" maxlength="10" placeholder="Account number (10 digits)"><input id="accountName" placeholder="Account name"></div>
+      <div id="detail-PayPal" class="hidden"><h3>🅿️ Fill your PayPal address</h3><input id="paypalEmail" type="email" placeholder="PayPal email address"></div>
+      <div id="detail-Bitcoin" class="hidden"><h3>₿ Fill your Bitcoin wallet address</h3><input id="btcAddress" placeholder="Bitcoin wallet address"></div>
+      <div id="detail-USDT" class="hidden"><h3>💲 Fill your USDT wallet address</h3><select id="usdtNetwork"><option value="">Select USDT network</option><option>TRC20</option><option>BEP20</option><option>ERC20</option><option>Polygon</option><option>Solana</option></select><input id="usdtAddress" placeholder="USDT wallet address"></div>
+      <button class="btn full" onclick="continueToVendors()">Continue to Active Vendors →</button>
+    </div>
+    <div id="vendorSection" class="hidden">
+      <h3 style="margin:26px 0 6px">🏪 Active Vendors</h3>
+      <p id="selectedMethodText"></p>
+      <div id="vendorList"></div>
+      <form id="sellForm">
+        <input id="sellAmount" type="number" step="0.01" placeholder="Amount to sell ($)" required>
+        <p id="sellCalc" style="color:#d4a017;font-weight:900"></p>
+        <button class="btn full">Sell to selected vendor</button>
+      </form>
+    </div>
+    <h3 style="margin:28px 0 10px">My dollar sales</h3>
+    <div id="mySales"></div>
+  </div>
+
+  <div id="spin" class="hidden">
+    <div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Friday Spin 🎡</h3></div>
+    <p>Select Cash $1 or Airtime $0.50. Na 1 spin every Friday.</p>
+    <div class="spinchoices">
+      <button id="choiceCash" class="spinchoice" onclick="selectSpin('Cash', 1)">💵 Cash<br>$1</button>
+      <button id="choiceAirtime" class="spinchoice" onclick="selectSpin('Airtime', 0.5)">📱 Airtime<br>$0.50</button>
+    </div>
+    <p id="spinStatus"></p>
+    <div class="wheelwrap"><div class="pointer">▼</div><div class="wheel" id="wheel"></div><div class="wheelcenter">FRIDAY<br>SPIN</div></div>
+    <div id="spinResult"></div>
+    <button class="btn full" id="spinBtn" onclick="doSpin()">SPIN NOW 🎡</button>
+  </div>
+
+  <div id="admin" class="auth hidden">
+    <div class="tag">ADMIN PANEL</div>
+    <h2>Control room</h2>
+    <p id="adminStats"></p>
+    <div class="tabs">
+      <button id="tab-payments" onclick="adminTab('payments')">Payments</button>
+      <button id="tab-members" onclick="adminTab('members')">Members</button>
+      <button id="tab-create" onclick="adminTab('create')">+ Assignment</button>
+      <button id="tab-submissions" onclick="adminTab('submissions')">Proofs</button>
+      <button id="tab-sales" onclick="adminTab('sales')">Dollar Sales</button>
+      <button id="tab-vendors" onclick="adminTab('vendors')">Vendors</button>
+      <button id="tab-withdrawals" onclick="adminTab('withdrawals')">Withdrawals</button>
+    </div>
+    <div id="adminContent"></div>
+    <button class="btn full" onclick="show('dashboard')">Back to dashboard</button>
+  </div>
+
+  <div id="activateModal" class="modal hidden">
+    <div class="modalbox">
+      <div class="tag">ACTIVATE ACCOUNT</div>
+      <h2>One step remain 🔓</h2>
+      <p>Paystack go confirm payment and activate your account immediately.</p>
+      <div class="fee">₦15,000</div>
+      <button class="btn" onclick="payActivation()">Activate now ↗</button>
+      <button class="btn2" onclick="closeActivate()">Later</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const ADMIN_EMAIL = "oladejihammed918@gmail.com";
+    const PAYSTACK_KEY = "pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
+    const ACTIVATION_FEE = 15000, VENDOR_FEE = 10000, UPGRADE_FEE = 25000;
+    const REFERRAL_REWARD = 3, MIN_SELL = 5, MIN_CRYPTO = 50;
+    const BANKS = [
+      "Select bank","Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank",
+      "First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank",
+      "Guaranty Trust Bank (GTBank)","Heritage Bank","Jaiz Bank","Keystone Bank",
+      "Kuda Bank","Lotus Bank","Moniepoint MFB","Opay","PalmPay","Parallex Bank",
+      "Polaris Bank","Premium Trust Bank","Providus Bank","Stanbic IBTC Bank",
+      "Standard Chartered Bank","Sterling Bank","SunTrust Bank","Titan Trust Bank",
+      "Union Bank of Nigeria","United Bank for Africa (UBA)","Unity Bank",
+      "VFD Microfinance Bank","Wema Bank","Zenith Bank","Other Bank"
+    ];
+    const supabaseClient = supabase.createClient(
+      "https://miptnmmqxlaxcuigfjkp.supabase.co",
+      "sb_publishable_ult4pwhPd2x2RYmEkpmv3w_a0LGnS3A"
+    );
+
+    let currentUser = null, currentProfile = null, pendingEmail = '', pendingData = {}, pendingPassword = '', isVerifying = false;
+    let spinChoice = '', spinPrize = 0, spinning = false, wheelRotation = 0, selectedVendor = null, selectedMethod = '';
+
+    const $ = id => document.getElementById(id);
+    const usd = v => '$' + Number(v || 0).toFixed(2);
+    const ngn = v => '₦' + Number(v || 0).toLocaleString('en-NG');
+    const esc = v => String(v || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const myCode = u => u.id.replace(/-/g, '').slice(0, 8).toUpperCase();
+
+    function fillBanks(id) { $(id).innerHTML = BANKS.map((b, i) => `<option value="${i === 0 ? '' : esc(b)}">${esc(b)}</option>`).join(''); }
+    fillBanks('bankName'); fillBanks('wdBank');
+
+    function togglePass(id, btn) { const i = $(id); i.type = i.type === 'password' ? 'text' : 'password'; btn.textContent = i.type === 'password' ? '👁️' : '🙈'; }
+    function notify(m) { $('toast').textContent = m; $('toast').style.display = 'block'; setTimeout(() =>$('toast').style.display = 'none', 4500); }
+    function show(page) {
+      ['home','login','register','otp','dashboard','tasks','sell','spin','admin'].forEach(id => $(id).classList.toggle('hidden', id !== page));
+      const app = ['dashboard','tasks','sell','spin'].includes(page);
+      $('topbar').classList.toggle('hidden', app);$('mainnav').classList.toggle('hidden', app); window.scrollTo(
